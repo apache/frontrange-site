@@ -5,9 +5,10 @@ github:
     issues: false
     wiki: false
     discussions: false
-  # No PRs or direct edits: the site is generated from apache/frontrange.
+  # The site is generated from apache/frontrange; send changes there. ASF
+  # requires one merge button, so squash stays on for maintenance PRs.
   enabled_merge_buttons:
-    squash:  false
+    squash:  true
     merge:   false
     rebase:  false
   protected_branches:
