@@ -1,0 +1,19 @@
+github:
+  description: "Front Range website (built from apache/frontrange; send changes there)"
+  homepage: https://frontrange.apache.org/
+  features:
+    issues: false
+    wiki: false
+    discussions: false
+  # No PRs or direct edits: the site is generated from apache/frontrange.
+  enabled_merge_buttons:
+    squash:  false
+    merge:   false
+    rebase:  false
+  protected_branches:
+    main: {}
+
+notifications:
+  commits:      commits@frontrange.apache.org
+  issues:       dev@frontrange.apache.org
+  pullrequests: dev@frontrange.apache.org

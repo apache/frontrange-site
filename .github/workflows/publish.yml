@@ -1,0 +1,97 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+# Builds the Front Range docs from apache/frontrange and publishes them from
+# this repo's asf-site branch. Docs are written in apache/frontrange
+# (website/ and docs/); nothing here is edited by hand.
+#
+# frontrange is public, so checking it out needs no credentials, and this
+# workflow only pushes to its own repo, so GITHUB_TOKEN is enough.
+name: Publish site
+
+on:
+  schedule:
+    - cron: '17 * * * *'      # hourly; does nothing if frontrange main hasn't moved
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if frontrange main hasn't changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out frontrange main
+        uses: actions/checkout@v4
+        with:
+          repository: apache/frontrange
+          ref: main
+          path: src
+
+      - name: Check out asf-site
+        uses: actions/checkout@v4
+        with:
+          ref: asf-site
+          path: site
+
+      - name: Skip if already published
+        id: check
+        run: |
+          sha=$(git -C src rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "${{ inputs.force }}" != "true" ] && [ "$(cat site/.source-sha 2>/dev/null)" = "$sha" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != 'true'
+        with:
+          node-version-file: src/website/.node-version
+          cache: npm
+          cache-dependency-path: src/website/package-lock.json
+
+      - name: Build
+        if: steps.check.outputs.skip != 'true'
+        working-directory: src/website
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Commit to asf-site
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          cd site
+          git rm -rq --ignore-unmatch . 
+          cp -r ../src/website/build/. .
+          cat > .asf.yaml <<'YAML'
+          publish:
+            whoami: asf-site
+          YAML
+          echo "${{ steps.check.outputs.sha }}" > .source-sha
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Publish apache/frontrange@${{ steps.check.outputs.sha }}" || exit 0
+          git push origin asf-site
