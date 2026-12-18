@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkproject_website)?self.webpackChunkproject_website:self.webpackChunkproject_website=[]).push([[7089],{7089(e,r,c){c.d(r,{createArchitectureServices:()=>s.S});var s=c(5796);c(4954)}}]);

@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(self.webpackChunkproject_website)?self.webpackChunkproject_website:self.webpackChunkproject_website=[]).push([[2355],{2355(e,r,s){s.d(r,{createEventModelingServices:()=>t.g});var t=s(2688);s(4954)}}]);
