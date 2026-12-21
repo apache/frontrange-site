@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Current training and recovery | Front Range</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://frontrange.apache.org/docs/implementation/training"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Current training and recovery | Front Range"><meta data-rh="true" name="description" content="Implementation map · Executable tiny workflow"><meta data-rh="true" property="og:description" content="Implementation map · Executable tiny workflow"><link data-rh="true" rel="icon" href="/img/frontrange/logo.svg"><link data-rh="true" rel="canonical" href="https://frontrange.apache.org/docs/implementation/training"><link data-rh="true" rel="alternate" href="https://frontrange.apache.org/docs/implementation/training" hreflang="en"><link data-rh="true" rel="alternate" href="https://frontrange.apache.org/docs/implementation/training" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Current training and recovery","item":"https://frontrange.apache.org/docs/implementation/training"}]}</script><link rel="stylesheet" href="/assets/css/styles.bd31e1c2.css">
-<script src="/assets/js/runtime~main.413b0b13.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.40117d69.js" defer="defer"></script>
 <script src="/assets/js/main.51bade61.js" defer="defer"></script>
 </head>
 <body>
@@ -18,8 +18,8 @@
 initialization; they do not load pretrained models. <code>tiny</code> defaults to
 <code>LlamaForCausalLM</code>, while <code>--model gpt2</code> selects <code>GPT2LMHeadModel</code> for the tiny
 recipe. <code>300m-a100</code> remains the fixed Llama recipe. Source:
-<a href="https://github.com/apache/frontrange/blob/main/src/trashpanda/model.py" target="_blank" rel="noopener noreferrer" class=""><code>model.py</code></a>,
-<a href="https://github.com/apache/frontrange/blob/main/src/trashpanda/config.py" target="_blank" rel="noopener noreferrer" class=""><code>config.py</code></a>.</p>
+<a href="https://github.com/apache/frontrange/blob/main/src/frontrange/model.py" target="_blank" rel="noopener noreferrer" class=""><code>model.py</code></a>,
+<a href="https://github.com/apache/frontrange/blob/main/src/frontrange/config.py" target="_blank" rel="noopener noreferrer" class=""><code>config.py</code></a>.</p>
 <table><thead><tr><th>Setting</th><th>tiny</th><th>300m-a100</th></tr></thead><tbody><tr><td>Vocabulary / layers / hidden / intermediate</td><td>32 / 2 / 32 / 64</td><td>32000 / 22 / 1024 / 2560</td></tr><tr><td>Context / effective batch / microbatch</td><td>32 / 4 / 2</td><td>2048 / 128 / 8</td></tr><tr><td>Device / precision</td><td>CPU / FP32</td><td>CUDA / BF16 autocast</td></tr><tr><td>Requested prediction targets</td><td>744</td><td>6,000,000,000</td></tr><tr><td>Checkpoint interval</td><td>3 updates</td><td>500 updates</td></tr></tbody></table>
 <p>The production architecture has 298,103,808 unique parameters. The loop uses
 AdamW, gradient accumulation, global norm clipping, and nonfinite loss/gradient
@@ -35,14 +35,14 @@ passes—not 6B unique source tokens.</p>
 devices in one process and sums their gradients on the first; sampler order,
 accounting, and checkpoints are those of a single-device run. It is CPU-tested by
 device emulation and not yet validated on multi-GPU hardware. See
-<a href="https://github.com/apache/frontrange/blob/main/src/trashpanda/parallel.py" target="_blank" rel="noopener noreferrer" class=""><code>parallel.py</code></a> and the
+<a href="https://github.com/apache/frontrange/blob/main/src/frontrange/parallel.py" target="_blank" rel="noopener noreferrer" class=""><code>parallel.py</code></a> and the
 <a class="" href="/docs/small-gpu#two-or-more-gpus-in-one-machine">small GPU guide</a>.</p>
 <p><code>--config</code> accepts only <code>token_budget</code>, <code>microbatch_size</code>, <code>learning_rate</code>, and
-<code>repeat_data</code>. See <a href="https://github.com/apache/frontrange/blob/main/src/trashpanda/config.py" target="_blank" rel="noopener noreferrer" class=""><code>config.py</code></a> for constraints.
+<code>repeat_data</code>. See <a href="https://github.com/apache/frontrange/blob/main/src/frontrange/config.py" target="_blank" rel="noopener noreferrer" class=""><code>config.py</code></a> for constraints.
 Current CLI defaults to the tiny Llama recipe; select <code>--model gpt2</code> for the tiny
 GPT-2 adapter or select the production recipe explicitly.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-a-normal-checkpoint-stores">What a normal checkpoint stores<a href="#what-a-normal-checkpoint-stores" class="hash-link" aria-label="Direct link to What a normal checkpoint stores" title="Direct link to What a normal checkpoint stores" translate="no">​</a></h2>
-<p><a href="https://github.com/apache/frontrange/blob/main/src/trashpanda/checkpoint.py" target="_blank" rel="noopener noreferrer" class=""><code>save_checkpoint()</code></a> saves a
+<p><a href="https://github.com/apache/frontrange/blob/main/src/frontrange/checkpoint.py" target="_blank" rel="noopener noreferrer" class=""><code>save_checkpoint()</code></a> saves a
 <code>trashpanda.checkpoint.v1</code> <code>.pt</code> file with:</p>
 <ul>
 <li class="">model tensors and AdamW optimizer state;</li>

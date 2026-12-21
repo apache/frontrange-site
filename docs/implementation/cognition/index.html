@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Latent cognition v1 contracts | Front Range</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://frontrange.apache.org/docs/implementation/cognition"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Latent cognition v1 contracts | Front Range"><meta data-rh="true" name="description" content="This experimental FP32 interface is distinct from the existing Qwen causal LM."><meta data-rh="true" property="og:description" content="This experimental FP32 interface is distinct from the existing Qwen causal LM."><link data-rh="true" rel="icon" href="/img/frontrange/logo.svg"><link data-rh="true" rel="canonical" href="https://frontrange.apache.org/docs/implementation/cognition"><link data-rh="true" rel="alternate" href="https://frontrange.apache.org/docs/implementation/cognition" hreflang="en"><link data-rh="true" rel="alternate" href="https://frontrange.apache.org/docs/implementation/cognition" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Latent cognition v1 contracts","item":"https://frontrange.apache.org/docs/implementation/cognition"}]}</script><link rel="stylesheet" href="/assets/css/styles.bd31e1c2.css">
-<script src="/assets/js/runtime~main.413b0b13.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.40117d69.js" defer="defer"></script>
 <script src="/assets/js/main.51bade61.js" defer="defer"></script>
 </head>
 <body>
@@ -50,7 +50,7 @@ Padding is field index zero and never valid. Anchor answer slots encode the
 answer category; structured state labels supervise a separate working-state
 classifier during training only. No answer/state targets are part of encoded
 prompts or record inputs. The exact task templates are in
-<a href="https://github.com/apache/frontrange/blob/main/src/trashpanda/cognition/tasks.py" target="_blank" rel="noopener noreferrer" class=""><code>tasks.py</code></a>; whitespace tokenizers
+<a href="https://github.com/apache/frontrange/blob/main/src/frontrange/cognition/tasks.py" target="_blank" rel="noopener noreferrer" class=""><code>tasks.py</code></a>; whitespace tokenizers
 are pinned per language, with a 96-token input cap and an 8-token output cap.</p>
 <table><thead><tr><th>Stage</th><th>Trainable parameters</th><th>Input/target</th></tr></thead><tbody><tr><td>anchor</td><td>reference projection, field and answer recovery</td><td>structured fields and answers</td></tr><tr><td>core</td><td>recurrent core and state classifier</td><td>anchored tensors and oracle evidence; fixed depths 1/2/4/8</td></tr><tr><td>language</td><td>one encoder or decoder, one language at a time</td><td>anchor slot alignment/field recovery or teacher-forced answer tokens</td></tr><tr><td>retrieval</td><td>query head and memory boundary adapter</td><td>real top-k reads plus contrastive indexed-key supervision</td></tr><tr><td>halting</td><td>halt head only</td><td>detached suffix correctness and expected steps from full fixed-depth unroll</td></tr><tr><td>replacement</td><td>one independently initialized English encoder, English decoder, or distinct-width core</td><td>same frozen anchor and initial objectives</td></tr></tbody></table>
 <p>Retrieval&#x27;s SQLite/top-k selection is nondifferentiable. <code>memory.py</code> scopes and
@@ -65,7 +65,7 @@ wire, frozen anchor, and stage/cursor; <code>model.safetensors</code> contains l
 <code>tokenizers.json</code> supplies local vocabulary, and checkpoints additionally have
 <code>optimizer.pt</code> for the trusted optimizer/sampler/RNG state. <code>memory.json</code> is a
 logical snapshot when present. Neither a native Hugging Face export nor an
-<code>AutoModel</code> bundle; the runtime entry point is <code>trashpanda cognition run</code>.</p>
+<code>AutoModel</code> bundle; the runtime entry point is <code>frontrange cognition run</code>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="audit-and-recovery-guarantees">Audit and recovery guarantees<a href="#audit-and-recovery-guarantees" class="hash-link" aria-label="Direct link to Audit and recovery guarantees" title="Direct link to Audit and recovery guarantees" translate="no">​</a></h2>
 <p>The <a href="https://github.com/AtA-Systems/trashpanda-research/blob/eb7ffa5c9b31063518f3450f521741f605ad8fd7/docs/implementation/cognition-milestone-1-audit.md" target="_blank" rel="noopener noreferrer" class="">Milestone 1 engineering audit</a> maps each
 child issue to implementation and executable evidence. Snapshot restoration
